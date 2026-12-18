@@ -1,0 +1,11 @@
+# WE quota tracking. WE counts download + upload against the quota.
+QUOTA_GB=500
+
+# Day of the month the quota renews; the count resets to 0 then
+RENEW_DAY=7
+
+# What the WE app or portal showed as used when tracking started
+# (used only within the cycle it was taken in). Leave at 0 if you
+# start on the renewal day.
+BASE_USED_GB=0
+BASE_TIME="2026-01-07 00:00:00"

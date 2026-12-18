@@ -1,0 +1,11 @@
+[Unit]
+Description=Whole-house internet usage logger
+
+[Service]
+ExecStart=@DIR@/bin/internet-usage.sh
+Restart=always
+RestartSec=10
+StandardOutput=null
+
+[Install]
+WantedBy=default.target

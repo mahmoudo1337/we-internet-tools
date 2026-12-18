@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Internet Usage</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7;
+  --surface: #fcfcfb;
+  --border: #e1e0d9;
+  --text: #0b0b0b;
+  --text-2: #52514e;
+  --muted: #898781;
+  --grid: #e1e0d9;
+  --axis: #c3c2b7;
+  --others: #2a78d6;
+  --pc: #eb6834;
+  --good: #006300;
+  --critical: #d03b3b;
+  --warning-bg: #fdf3dc;
+  --select: rgba(42, 120, 214, .10);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d;
+    --surface: #1a1a19;
+    --border: #2c2c2a;
+    --text: #f0efec;
+    --text-2: #c3c2b7;
+    --muted: #898781;
+    --grid: #2c2c2a;
+    --axis: #383835;
+    --others: #3987e5;
+    --pc: #d95926;
+    --good: #0ca30c;
+    --critical: #e66767;
+    --warning-bg: #3a2f14;
+    --select: rgba(57, 135, 229, .16);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d;
+  --surface: #1a1a19;
+  --border: #2c2c2a;
+  --text: #f0efec;
+  --text-2: #c3c2b7;
+  --muted: #898781;
+  --grid: #2c2c2a;
+  --axis: #383835;
+  --others: #3987e5;
+  --pc: #d95926;
+  --good: #0ca30c;
+  --critical: #e66767;
+  --warning-bg: #3a2f14;
+  --select: rgba(57, 135, 229, .16);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
+h1 { font-size: 22px; margin: 0; }
+h2 { font-size: 16px; margin: 0; }
+.updated { color: var(--text-2); font-size: 13px; }
+.stale { background: var(--warning-bg); border-radius: 8px; padding: 8px 12px; margin-bottom: 16px; font-size: 14px; }
+.stale[hidden] { display: none; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.tile .label { color: var(--text-2); font-size: 13px; }
+.tile .value { font-size: 24px; font-weight: 600; margin-top: 2px; }
+.tile .sub { color: var(--muted); font-size: 12px; }
+.meter { height: 6px; border-radius: 3px; background: var(--grid); margin-top: 8px; overflow: hidden; }
+.meter > div { height: 100%; background: var(--others); border-radius: 3px; }
+.status-good { color: var(--good); }
+.status-bad { color: var(--critical); }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px 10px; margin-bottom: 20px; }
+.card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 6px; }
+.legend { display: flex; gap: 14px; font-size: 13px; color: var(--text-2); }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
+.nav { display: flex; align-items: center; gap: 6px; }
+.nav button, .toggle {
+  font: inherit; font-size: 13px; color: var(--text); background: transparent;
+  border: 1px solid var(--border); border-radius: 6px; padding: 3px 10px; cursor: pointer;
+}
+.nav button:disabled { opacity: .35; cursor: default; }
+.nav .range { font-size: 14px; min-width: 150px; text-align: center; }
+.hint { color: var(--muted); font-size: 12px; margin: 2px 0 0; }
+
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; width: 100%; overflow: visible; }
+.chart text { fill: var(--muted); font-size: 11px; }
+.chart .ref-label { fill: var(--text-2); }
+.bar { cursor: pointer; }
+
+.tip {
+  position: fixed; z-index: 10; pointer-events: none;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 10px; font-size: 13px; line-height: 1.5;
+  box-shadow: 0 4px 16px rgba(0,0,0,.15); min-width: 170px;
+}
+.tip[hidden] { display: none; }
+.tip b { display: block; margin-bottom: 2px; }
+.tip .row { display: flex; justify-content: space-between; gap: 16px; }
+.tip .row span:first-child::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; background: var(--c, transparent); }
+.tip .note { color: var(--muted); font-size: 12px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--text-2); font-weight: 500; font-size: 13px; }
+tbody tr { cursor: pointer; }
+tbody tr:hover, tbody tr.sel { background: var(--select); }
+tfoot td { font-weight: 600; border-bottom: 0; }
+.table-wrap { overflow-x: auto; }
+.est { color: var(--muted); }
+
+footer { color: var(--muted); font-size: 12px; line-height: 1.6; }
+footer p { margin: 4px 0; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Internet Usage</h1>
+    <div class="updated" id="updated"></div>
+  </header>
+
+  <div class="stale" id="stale" hidden></div>
+
+  <section class="tiles" id="tiles"></section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Daily usage</h2>
+      <div class="nav">
+        <button id="prev" aria-label="Previous cycle">‹</button>
+        <span class="range" id="range"></span>
+        <button id="next" aria-label="Next cycle">›</button>
+      </div>
+      <div class="legend">
+        <span style="--c: var(--others)">Other devices</span>
+        <span style="--c: var(--pc)">This PC</span>
+      </div>
+    </div>
+    <div class="chart" id="daily"></div>
+    <p class="hint">Click a day to see it hour by hour. Dashed line: even pace to use exactly the quota by renewal.</p>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2 id="hourly-title">Hourly</h2>
+      <div class="legend">
+        <span style="--c: var(--others)">Other devices</span>
+        <span style="--c: var(--pc)">This PC</span>
+      </div>
+    </div>
+    <div class="chart" id="hourly"></div>
+    <p class="hint">Dashed line: one OSN stream at 1080p (about 3 GB an hour). Hours well above it usually mean 4K, several streams, or a download.</p>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Days in this cycle</h2>
+    </div>
+    <div class="table-wrap"><table id="table"></table></div>
+  </section>
+
+  <footer>
+    <p>GB here means what WE's app calls GB (1 GB = 1024 MB), so these numbers match the app.</p>
+    <p>The router only reports the whole house, so usage is split into this PC and everything else. Per-device numbers would need a router that tracks devices (OpenWrt or GL.iNet).</p>
+    <p>The logger runs on this PC. While the PC is asleep or off, the house total is estimated from the router's packet counters and spread evenly over those hours (shown as "estimated").</p>
+  </footer>
+</main>
+
+<div class="tip" id="tip" hidden></div>
+
+<script>
+const GIB = 1024;            // data is in MiB
+const OSN_1080P_GB_H = 3;
+const SVGNS = "http://www.w3.org/2000/svg";
+
+let U = null;
+let cycleStart = null;       // "YYYY-MM-DD" of the cycle on screen
+let selectedDay = null;
+let followLatest = true;     // keep jumping to today as new data arrives
+
+// ---------- dates ----------
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parseDay = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const addMonths = (s, n) => { const d = parseDay(s); return ymd(new Date(d.getFullYear(), d.getMonth() + n, d.getDate())); };
+const addDays = (s, n) => { const d = parseDay(s); d.setDate(d.getDate() + n); return ymd(d); };
+const fmtDay = s => parseDay(s).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+const fmtDayLong = s => parseDay(s).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+
+function cycleOf(day) {
+  const d = parseDay(day), r = U.quota.renewDay;
+  const start = d.getDate() >= r ? new Date(d.getFullYear(), d.getMonth(), r)
+                                 : new Date(d.getFullYear(), d.getMonth() - 1, r);
+  return ymd(start);
+}
+function daysOfCycle(start) {
+  const end = addMonths(start, 1), out = [];
+  for (let d = start; d < end; d = addDays(d, 1)) out.push(d);
+  return out;
+}
+
+// ---------- numbers ----------
+const gb = mib => mib / GIB;
+const f1 = x => x >= 100 ? x.toFixed(0) : x.toFixed(1);
+function dayTotals(day) {
+  const hours = U.days[day];
+  const t = { pcD: 0, pcU: 0, oD: 0, oU: 0, est: false, any: false };
+  if (!hours) return t;
+  for (const h of hours) {
+    if (!h) continue;
+    t.any = true;
+    t.pcD += h[0]; t.pcU += h[1]; t.oD += h[2]; t.oU += h[3];
+    if (h[4]) t.est = true;
+  }
+  return t;
+}
+const sum = t => t.pcD + t.pcU + t.oD + t.oU;
+
+// ---------- tooltip ----------
+const tip = document.getElementById("tip");
+function showTip(ev, html) {
+  tip.innerHTML = html;
+  tip.hidden = false;
+  const r = tip.getBoundingClientRect();
+  let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - 14;
+  if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - 14;
+  tip.style.left = Math.max(8, x) + "px";
+  tip.style.top = Math.max(8, y) + "px";
+}
+const hideTip = () => { tip.hidden = true; };
+const tipRow = (label, value, color) =>
+  `<div class="row"><span style="--c:${color || "transparent"}">${label}</span><span>${value}</span></div>`;
+
+// ---------- svg helpers ----------
+function el(name, attrs, parent) {
+  const e = document.createElementNS(SVGNS, name);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+// Bar segment with rounded top corners
+function topRounded(x, y, w, h, r) {
+  r = Math.min(r, w / 2, h);
+  return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+}
+function niceMax(v) {
+  if (v <= 0) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(v)));
+  for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p;
+}
+
+// Stacked bar chart: others at the bottom, this PC on top
+function barChart(container, { items, height, refValue, refLabel, onClick, tipFor, labelEvery, selected }) {
+  container.innerHTML = "";
+  const W = container.clientWidth || 600, H = height;
+  const m = { l: 34, r: 8, t: 22, b: 22 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const maxV = niceMax(Math.max(refValue || 0, ...items.map(i => i.others + i.pc)) * 1.05);
+  const y = v => m.t + ih - (v / maxV) * ih;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img" }, container);
+
+  const ticks = 4;
+  for (let i = 0; i <= ticks; i++) {
+    const v = (maxV / ticks) * i, yy = y(v);
+    el("line", { x1: m.l, x2: W - m.r, y1: yy, y2: yy, stroke: i ? "var(--grid)" : "var(--axis)", "stroke-width": 1 }, svg);
+    el("text", { x: m.l - 6, y: yy + 4, "text-anchor": "end" }, svg).textContent = f1(v);
+  }
+  el("text", { x: m.l - 6, y: 10, "text-anchor": "end" }, svg).textContent = "GB";
+
+  const slot = iw / items.length;
+  const bw = Math.max(2, Math.min(28, slot * 0.7));
+  items.forEach((it, i) => {
+    const cx = m.l + slot * i + slot / 2, x = cx - bw / 2;
+    const g = el("g", { class: "bar" }, svg);
+    if (selected === it.key) el("rect", { x: m.l + slot * i, y: m.t, width: slot, height: ih, fill: "var(--select)" }, g);
+    const total = it.others + it.pc;
+    if (total > 0) {
+      const yo = y(it.others), yt = y(total);
+      const op = it.est ? 0.55 : 1;
+      const gap = it.others > 0 && it.pc > 0 ? 2 : 0;
+      if (it.others > 0) {
+        const h = m.t + ih - yo;
+        el("path", { d: it.pc > 0 ? `M${x},${yo}h${bw}v${h}h${-bw}Z` : topRounded(x, yo, bw, h, 4),
+                     fill: "var(--others)", opacity: op }, g);
+      }
+      if (it.pc > 0) {
+        const h = Math.max(0, yo - yt - gap);
+        if (h > 0) el("path", { d: topRounded(x, yt, bw, h, 4), fill: "var(--pc)", opacity: op }, g);
+      }
+    }
+    if (i % labelEvery === 0) el("text", { x: cx, y: H - 6, "text-anchor": "middle" }, svg).textContent = it.label;
+    // Hit area covers the whole column
+    const hit = el("rect", { x: m.l + slot * i, y: m.t, width: slot, height: ih, fill: "transparent" }, g);
+    hit.addEventListener("mousemove", ev => showTip(ev, tipFor(it)));
+    hit.addEventListener("mouseleave", hideTip);
+    if (onClick) hit.addEventListener("click", () => onClick(it));
+  });
+
+  if (refValue) {
+    const yy = y(refValue);
+    el("line", { x1: m.l, x2: W - m.r, y1: yy, y2: yy, stroke: "var(--text-2)", "stroke-width": 1.5, "stroke-dasharray": "5 4" }, svg);
+    el("text", { x: W - m.r, y: yy - 5, "text-anchor": "end", class: "ref-label" }, svg).textContent = refLabel;
+  }
+}
+
+// ---------- rendering ----------
+function render() {
+  if (!U) return;
+  const allDays = Object.keys(U.days).sort();
+  const latest = allDays[allDays.length - 1];
+  if (followLatest || !selectedDay) { selectedDay = latest; cycleStart = cycleOf(latest); }
+
+  renderHeader();
+  renderTiles(latest);
+  renderDaily(allDays);
+  renderHourly();
+  renderTable();
+}
+
+function renderHeader() {
+  const gen = new Date(U.generated.replace(" ", "T"));
+  const last = new Date(U.lastReading.replace(" ", "T"));
+  document.getElementById("updated").textContent =
+    `Last reading ${last.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}`;
+  const ageMin = (Date.now() - last.getTime()) / 60000;
+  const stale = document.getElementById("stale");
+  stale.hidden = ageMin < 12;
+  stale.textContent = `No new readings for ${Math.round(ageMin)} minutes. The logger only runs while this PC is on, and pauses for 10 minutes if it can't sign in to the router (for example while someone is logged in to the router page).`;
+}
+
+function renderTiles(latest) {
+  const q = U.quota;
+  const used = q.usedGiB, left = Math.max(0, q.limitGB - used);
+  const now = new Date();
+  const end = parseDay(q.cycleEnd);
+  const daysLeft = Math.max(1, Math.ceil((end - now) / 86400000));
+  const budget = left / daysLeft;
+
+  // Average of the last 7 full days before today
+  const today = ymd(now);
+  let s7 = 0, n7 = 0;
+  for (let i = 1; i <= 7; i++) {
+    const t = dayTotals(addDays(today, -i));
+    if (t.any) { s7 += gb(sum(t)); n7++; }
+  }
+  const avg7 = n7 ? s7 / n7 : 0;
+  let paceText, paceSub, paceClass;
+  if (avg7 > 0 && left / avg7 < daysLeft) {
+    const runOut = new Date(now.getTime() + (left / avg7) * 86400000);
+    paceText = runOut.toLocaleDateString(undefined, { day: "numeric", month: "short" });
+    paceSub = `⚠ runs out ${Math.round(daysLeft - left / avg7)} days before renewal`;
+    paceClass = "status-bad";
+  } else {
+    paceText = "Lasts";
+    paceSub = "✓ enough until renewal";
+    paceClass = "status-good";
+  }
+
+  const tiles = [
+    { label: "Used this cycle", value: `${f1(used)} GB`, sub: `of ${q.limitGB} GB`, meter: used / q.limitGB },
+    { label: "Left", value: `${f1(left)} GB`, sub: `renews ${fmtDay(q.cycleEnd)} · ${daysLeft} days` },
+    { label: "Daily budget", value: `${f1(budget)} GB`, sub: "per day to last until renewal" },
+    { label: "Last 7 days", value: `${f1(avg7)} GB`, sub: "average per day" },
+    { label: "At this pace", value: paceText, sub: paceSub, cls: paceClass },
+  ];
+  const box = document.getElementById("tiles");
+  box.innerHTML = "";
+  for (const t of tiles) {
+    const d = document.createElement("div");
+    d.className = "tile";
+    d.innerHTML = `<div class="label"></div><div class="value"></div><div class="sub"></div>`;
+    d.querySelector(".label").textContent = t.label;
+    d.querySelector(".value").textContent = t.value;
+    const sub = d.querySelector(".sub");
+    sub.textContent = t.sub;
+    if (t.cls) sub.classList.add(t.cls);
+    if (t.meter != null) {
+      const m = document.createElement("div");
+      m.className = "meter";
+      m.innerHTML = `<div style="width:${Math.min(100, t.meter * 100).toFixed(1)}%"></div>`;
+      d.appendChild(m);
+    }
+    box.appendChild(d);
+  }
+}
+
+function renderDaily(allDays) {
+  const days = daysOfCycle(cycleStart);
+  const first = cycleOf(allDays[0]), last = cycleOf(allDays[allDays.length - 1]);
+  document.getElementById("range").textContent = `${fmtDay(days[0])} – ${fmtDay(days[days.length - 1])}`;
+  document.getElementById("prev").disabled = cycleStart <= first;
+  document.getElementById("next").disabled = cycleStart >= last;
+
+  const items = days.map(d => {
+    const t = dayTotals(d);
+    return { key: d, label: String(parseDay(d).getDate()), others: gb(t.oD + t.oU), pc: gb(t.pcD + t.pcU), t, est: false };
+  });
+  barChart(document.getElementById("daily"), {
+    items, height: 240, labelEvery: innerWidth < 600 ? 3 : 1, selected: selectedDay,
+    refValue: U.quota.limitGB / days.length, refLabel: `even pace ${f1(U.quota.limitGB / days.length)} GB/day`,
+    onClick: it => { selectedDay = it.key; followLatest = false; render(); },
+    tipFor: it => {
+      const t = it.t;
+      if (!t.any) return `<b>${fmtDayLong(it.key)}</b><div class="note">No data</div>`;
+      return `<b>${fmtDayLong(it.key)}</b>` +
+        tipRow("Total", `${f1(gb(sum(t)))} GB`) +
+        tipRow("Other devices", `${f1(it.others)} GB`, "var(--others)") +
+        tipRow("This PC", `${f1(it.pc)} GB`, "var(--pc)") +
+        tipRow("Download / upload", `${f1(gb(t.pcD + t.oD))} / ${f1(gb(t.pcU + t.oU))}`) +
+        (t.est ? `<div class="note">Includes estimated hours (PC asleep)</div>` : "");
+    },
+  });
+}
+
+function renderHourly() {
+  document.getElementById("hourly-title").textContent = `Hourly · ${fmtDayLong(selectedDay)}`;
+  const hours = U.days[selectedDay] || [];
+  const items = [];
+  for (let h = 0; h < 24; h++) {
+    const v = hours[h];
+    items.push({
+      key: h, label: pad(h), v,
+      others: v ? gb(v[2] + v[3]) : 0, pc: v ? gb(v[0] + v[1]) : 0, est: v ? !!v[4] : false,
+    });
+  }
+  barChart(document.getElementById("hourly"), {
+    items, height: 220, labelEvery: innerWidth < 600 ? 3 : 1,
+    refValue: OSN_1080P_GB_H, refLabel: "OSN 1080p ≈ 3 GB/h",
+    tipFor: it => {
+      const head = `<b>${pad(it.key)}:00 – ${pad((it.key + 1) % 24)}:00</b>`;
+      if (!it.v) return head + `<div class="note">No data</div>`;
+      const mbps = gb_ => (gb_ * 1073741824 * 8 / 3600 / 1e6).toFixed(1);
+      return head +
+        tipRow("Other devices", `${f1(it.others)} GB · ${mbps(gb(it.v[2]))} Mbps`, "var(--others)") +
+        tipRow("This PC", `${f1(it.pc)} GB · ${mbps(gb(it.v[0]))} Mbps`, "var(--pc)") +
+        `<div class="note">Mbps = average download speed over the hour</div>` +
+        (it.est ? `<div class="note">Estimated (PC asleep)</div>` : "");
+    },
+  });
+}
+
+function renderTable() {
+  const days = daysOfCycle(cycleStart).filter(d => dayTotals(d).any).reverse();
+  const tbl = document.getElementById("table");
+  const cols = ["Day", "Total", "Other devices", "This PC", "Download", "Upload"];
+  let html = `<thead><tr>${cols.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody>`;
+  const tot = { pcD: 0, pcU: 0, oD: 0, oU: 0 };
+  for (const d of days) {
+    const t = dayTotals(d);
+    for (const k in tot) tot[k] += t[k];
+    html += `<tr data-day="${d}" class="${d === selectedDay ? "sel" : ""}">` +
+      `<td>${fmtDay(d)}${t.est ? ' <span class="est">· estimated</span>' : ""}</td>` +
+      `<td>${f1(gb(sum(t)))}</td><td>${f1(gb(t.oD + t.oU))}</td><td>${f1(gb(t.pcD + t.pcU))}</td>` +
+      `<td>${f1(gb(t.pcD + t.oD))}</td><td>${f1(gb(t.pcU + t.oU))}</td></tr>`;
+  }
+  html += `</tbody><tfoot><tr><td>Logged total (GB)</td><td>${f1(gb(sum(tot)))}</td><td>${f1(gb(tot.oD + tot.oU))}</td>` +
+    `<td>${f1(gb(tot.pcD + tot.pcU))}</td><td>${f1(gb(tot.pcD + tot.oD))}</td><td>${f1(gb(tot.pcU + tot.oU))}</td></tr></tfoot>`;
+  tbl.innerHTML = html;
+  tbl.querySelectorAll("tbody tr").forEach(tr => tr.addEventListener("click", () => {
+    selectedDay = tr.dataset.day; followLatest = false; render();
+  }));
+}
+
+// ---------- navigation ----------
+document.getElementById("prev").addEventListener("click", () => moveCycle(-1));
+document.getElementById("next").addEventListener("click", () => moveCycle(1));
+function moveCycle(n) {
+  cycleStart = addMonths(cycleStart, n);
+  const days = daysOfCycle(cycleStart).filter(d => U.days[d]);
+  selectedDay = days.length ? days[days.length - 1] : cycleStart;
+  followLatest = false;
+  // Back on the current cycle: follow today again
+  const all = Object.keys(U.days).sort();
+  if (cycleStart === cycleOf(all[all.length - 1])) followLatest = true;
+  render();
+}
+let resizeTimer;
+addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(render, 150); });
+
+// ---------- data loading ----------
+// data.js sits next to this page and is rewritten every few minutes
+function loadData() {
+  const s = document.createElement("script");
+  s.src = "data.js?t=" + Date.now();
+  s.onload = () => { U = window.USAGE; s.remove(); render(); };
+  s.onerror = () => {
+    s.remove();
+    if (!U) document.getElementById("tiles").textContent = "No data yet: data.js is missing. It appears within 5 minutes of the logger starting.";
+  };
+  document.head.appendChild(s);
+}
+loadData();
+setInterval(loadData, 60000);
+</script>
+</body>
+</html>

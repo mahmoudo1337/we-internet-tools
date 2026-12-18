@@ -1,0 +1,12 @@
+[Unit]
+Description=Internet connection monitor
+After=network-online.target
+
+[Service]
+ExecStart=@DIR@/bin/internet-monitor.sh
+Restart=always
+RestartSec=10
+StandardOutput=null
+
+[Install]
+WantedBy=default.target

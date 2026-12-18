@@ -1,0 +1,5 @@
+# Logs and generated data never belong in the repo
+*.log
+data.js
+router.conf
+quota.conf
