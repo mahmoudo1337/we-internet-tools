@@ -3,184 +3,220 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Internet Usage</title>
+<title>Internet Quota</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&display=swap">
 <style>
 :root {
   color-scheme: light;
-  --page: #f9f9f7;
-  --surface: #fcfcfb;
-  --border: #e1e0d9;
-  --text: #0b0b0b;
-  --text-2: #52514e;
-  --muted: #898781;
-  --grid: #e1e0d9;
-  --axis: #c3c2b7;
-  --others: #2a78d6;
-  --pc: #eb6834;
-  --good: #006300;
-  --critical: #d03b3b;
-  --warning-bg: #fdf3dc;
-  --select: rgba(42, 120, 214, .10);
+  --plate: #e8edef;
+  --plate-2: #dbe2e5;
+  --ink: #1b2730;
+  --ink-2: #44545e;
+  --muted: #5d6d77;
+  --rule: #c5d0d5;
+  --drum: #15191c;
+  --drum-edge: #2c3338;
+  --digit: #f3f5f4;
+  --red: #b3202c;
+  --good: #2b6a39;
+  --others: #1f63a3;
+  --pc: #b0740a;
+  --focus: #1f63a3;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --page: #0d0d0d;
-    --surface: #1a1a19;
-    --border: #2c2c2a;
-    --text: #f0efec;
-    --text-2: #c3c2b7;
-    --muted: #898781;
-    --grid: #2c2c2a;
-    --axis: #383835;
-    --others: #3987e5;
-    --pc: #d95926;
-    --good: #0ca30c;
-    --critical: #e66767;
-    --warning-bg: #3a2f14;
-    --select: rgba(57, 135, 229, .16);
+    --plate: #131a1e;
+    --plate-2: #1b2429;
+    --ink: #e3e9ec;
+    --ink-2: #b3c0c6;
+    --muted: #8d9ca4;
+    --rule: #2b363c;
+    --drum: #07090a;
+    --drum-edge: #2a3135;
+    --digit: #eef1f0;
+    --red: #e0606a;
+    --good: #6cbf7e;
+    --others: #4a8fd0;
+    --pc: #bf8418;
+    --focus: #4a8fd0;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #0d0d0d;
-  --surface: #1a1a19;
-  --border: #2c2c2a;
-  --text: #f0efec;
-  --text-2: #c3c2b7;
-  --muted: #898781;
-  --grid: #2c2c2a;
-  --axis: #383835;
-  --others: #3987e5;
-  --pc: #d95926;
-  --good: #0ca30c;
-  --critical: #e66767;
-  --warning-bg: #3a2f14;
-  --select: rgba(57, 135, 229, .16);
+  --plate: #131a1e;
+  --plate-2: #1b2429;
+  --ink: #e3e9ec;
+  --ink-2: #b3c0c6;
+  --muted: #8d9ca4;
+  --rule: #2b363c;
+  --drum: #07090a;
+  --drum-edge: #2a3135;
+  --digit: #eef1f0;
+  --red: #e0606a;
+  --good: #6cbf7e;
+  --others: #4a8fd0;
+  --pc: #bf8418;
+  --focus: #4a8fd0;
 }
 
 * { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  background: var(--page);
-  color: var(--text);
-  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--plate);
+  color: var(--ink);
+  font: 400 16px/1.5 Barlow, "Segoe UI", system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }
-main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
-h1 { font-size: 22px; margin: 0; }
-h2 { font-size: 16px; margin: 0; }
-.updated { color: var(--text-2); font-size: 13px; }
-.stale { background: var(--warning-bg); border-radius: 8px; padding: 8px 12px; margin-bottom: 16px; font-size: 14px; }
+main { max-width: 960px; margin: 0 auto; padding: 32px 16px 64px; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* ---------- top ---------- */
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 24px; }
+h1 { font: 600 20px/1.2 Barlow, sans-serif; margin: 0; }
+.reading { color: var(--muted); font-size: 14px; }
+.stale { color: var(--red); font-size: 14px; margin: 8px 0 0; max-width: 70ch; }
 .stale[hidden] { display: none; }
 
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
-.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
-.tile .label { color: var(--text-2); font-size: 13px; }
-.tile .value { font-size: 24px; font-weight: 600; margin-top: 2px; }
-.tile .sub { color: var(--muted); font-size: 12px; }
-.meter { height: 6px; border-radius: 3px; background: var(--grid); margin-top: 8px; overflow: hidden; }
-.meter > div { height: 100%; background: var(--others); border-radius: 3px; }
-.status-good { color: var(--good); }
-.status-bad { color: var(--critical); }
-
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px 10px; margin-bottom: 20px; }
-.card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 6px; }
-.legend { display: flex; gap: 14px; font-size: 13px; color: var(--text-2); }
-.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
-.nav { display: flex; align-items: center; gap: 6px; }
-.nav button, .toggle {
-  font: inherit; font-size: 13px; color: var(--text); background: transparent;
-  border: 1px solid var(--border); border-radius: 6px; padding: 3px 10px; cursor: pointer;
+/* ---------- meter ---------- */
+.meter { margin: 28px 0 0; display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px 20px; }
+.drums {
+  display: inline-flex; gap: 0.04em; padding: 0.07em;
+  font: 600 clamp(64px, 14vw, 120px)/1 "Barlow Condensed", "Arial Narrow", sans-serif;
+  background: var(--drum-edge); border-radius: 6px;
 }
-.nav button:disabled { opacity: .35; cursor: default; }
-.nav .range { font-size: 14px; min-width: 150px; text-align: center; }
-.hint { color: var(--muted); font-size: 12px; margin: 2px 0 0; }
+.drum {
+  position: relative; width: 0.62em; height: 1.18em; overflow: hidden;
+  background: var(--drum); color: var(--digit); border-radius: 3px;
+  box-shadow: inset 0 0.12em 0.12em -0.06em rgba(0,0,0,.7), inset 0 -0.12em 0.12em -0.06em rgba(0,0,0,.7);
+}
+.drum.dec { background: #b3202c; }   /* a physical red drum: same in both themes */
+.drum.lead .strip { opacity: .45; }
+.strip { position: absolute; left: 0; right: 0; top: 0; transition: transform 1.1s cubic-bezier(.2,.7,.2,1); }
+.strip span { display: block; height: 1.18em; line-height: 1.18em; text-align: center; }
+.point { align-self: flex-end; width: 0.08em; height: 0.08em; margin: 0 0.02em 0.14em; border-radius: 50%; background: var(--digit); }
+.unit { font: 500 22px/1.2 Barlow, sans-serif; color: var(--ink-2); padding-bottom: 10px; }
+.unit b { display: block; font-weight: 600; color: var(--ink); font-size: 28px; }
 
-.chart { position: relative; width: 100%; }
+.verdict { font-size: 22px; line-height: 1.35; margin: 20px 0 0; max-width: 34ch; font-weight: 500; }
+.verdict.bad { color: var(--red); }
+.verdict.good { color: var(--good); }
+.verdict svg { width: 0.9em; height: 0.9em; vertical-align: -0.08em; margin-right: 6px; }
+
+/* ---------- pace ruler ---------- */
+.ruler { margin: 32px 0 0; }
+.ruler svg { display: block; width: 100%; overflow: visible; }
+.ruler text { font: 500 13px Barlow, sans-serif; fill: var(--ink-2); }
+.ruler .lbl { fill: var(--ink); font-weight: 600; }
+.budget { margin: 20px 0 0; color: var(--ink-2); max-width: 70ch; }
+.budget strong { color: var(--ink); font-weight: 600; }
+
+/* ---------- sections ---------- */
+section { margin-top: 56px; }
+h2 { font: 600 20px/1.3 Barlow, sans-serif; margin: 0; }
+.sub { color: var(--ink-2); margin: 4px 0 12px; max-width: 70ch; }
+.sw { display: inline-block; width: 11px; height: 11px; border-radius: 2px; vertical-align: -1px; margin: 0 4px 0 2px; }
+.sw.o { background: var(--others); }
+.sw.p { background: var(--pc); }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
+.nav { display: flex; align-items: center; gap: 4px; }
+.nav button {
+  font: 500 15px Barlow, sans-serif; color: var(--ink); background: none;
+  border: 1px solid var(--rule); border-radius: 4px; width: 32px; height: 30px; cursor: pointer;
+}
+.nav button:hover:not(:disabled) { background: var(--plate-2); }
+.nav button:disabled { opacity: .35; cursor: default; }
+.nav span { min-width: 120px; text-align: center; font-weight: 500; }
+
+.chart { position: relative; }
 .chart svg { display: block; width: 100%; overflow: visible; }
-.chart text { fill: var(--muted); font-size: 11px; }
-.chart .ref-label { fill: var(--text-2); }
-.bar { cursor: pointer; }
+.chart text { font: 500 12px Barlow, sans-serif; fill: var(--muted); }
+.chart text.sel { fill: var(--ink); font-weight: 600; }
+.chart .ref { fill: var(--ink-2); }
+.hit { cursor: pointer; }
+.hit:focus { outline: none; }
+.hit:focus-visible + .ring { stroke: var(--focus); }
 
 .tip {
   position: fixed; z-index: 10; pointer-events: none;
-  background: var(--surface); color: var(--text); border: 1px solid var(--border);
-  border-radius: 8px; padding: 8px 10px; font-size: 13px; line-height: 1.5;
-  box-shadow: 0 4px 16px rgba(0,0,0,.15); min-width: 170px;
+  background: var(--plate); color: var(--ink); border: 1px solid var(--ink-2);
+  border-radius: 4px; padding: 8px 10px; font-size: 14px; line-height: 1.45; min-width: 180px;
 }
 .tip[hidden] { display: none; }
-.tip b { display: block; margin-bottom: 2px; }
-.tip .row { display: flex; justify-content: space-between; gap: 16px; }
-.tip .row span:first-child::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; background: var(--c, transparent); }
-.tip .note { color: var(--muted); font-size: 12px; }
+.tip b { display: block; font-weight: 600; margin-bottom: 2px; }
+.tip .r { display: flex; justify-content: space-between; gap: 16px; }
+.tip .n { color: var(--muted); font-size: 13px; }
 
-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
-th:first-child, td:first-child { text-align: left; }
-th { color: var(--text-2); font-weight: 500; font-size: 13px; }
+/* ---------- logbook ---------- */
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th, td { padding: 7px 10px; text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; padding-left: 12px; }
+thead th { font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--ink-2); }
+tbody td { border-bottom: 1px solid var(--rule); }
 tbody tr { cursor: pointer; }
-tbody tr:hover, tbody tr.sel { background: var(--select); }
-tfoot td { font-weight: 600; border-bottom: 0; }
-.table-wrap { overflow-x: auto; }
-.est { color: var(--muted); }
+tbody tr:hover { background: var(--plate-2); }
+tbody tr.on td:first-child { box-shadow: inset 3px 0 0 var(--ink); font-weight: 600; }
+tfoot td { font-weight: 600; padding-top: 10px; }
+.est { color: var(--muted); font-weight: 400; }
 
-footer { color: var(--muted); font-size: 12px; line-height: 1.6; }
-footer p { margin: 4px 0; }
+footer { margin-top: 56px; color: var(--muted); font-size: 14px; max-width: 70ch; }
+footer p { margin: 0 0 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .strip { transition: none; }
+}
 </style>
 </head>
 <body>
 <main>
-  <header>
-    <h1>Internet Usage</h1>
-    <div class="updated" id="updated"></div>
-  </header>
+  <div class="top">
+    <h1>Internet quota</h1>
+    <span class="reading" id="reading"></span>
+  </div>
+  <p class="stale" id="stale" hidden></p>
 
-  <div class="stale" id="stale" hidden></div>
+  <div class="meter" id="meter" role="img" aria-label="">
+    <div class="drums" id="drums"></div>
+    <div class="unit"><b>GB left</b><span id="of"></span></div>
+  </div>
+  <p class="verdict" id="verdict"></p>
 
-  <section class="tiles" id="tiles"></section>
+  <div class="ruler" id="ruler"></div>
+  <p class="budget" id="budget"></p>
 
-  <section class="card">
-    <div class="card-head">
-      <h2>Daily usage</h2>
+  <section>
+    <div class="head">
+      <h2>Every day this cycle</h2>
       <div class="nav">
         <button id="prev" aria-label="Previous cycle">‹</button>
-        <span class="range" id="range"></span>
+        <span id="range"></span>
         <button id="next" aria-label="Next cycle">›</button>
       </div>
-      <div class="legend">
-        <span style="--c: var(--others)">Other devices</span>
-        <span style="--c: var(--pc)">This PC</span>
-      </div>
     </div>
+    <p class="sub">Each bar is one day: <span class="sw o"></span>other devices, <span class="sw p"></span>this PC. The dashed line is the even pace that uses exactly the quota by renewal. Pick a day to see its hours.</p>
     <div class="chart" id="daily"></div>
-    <p class="hint">Click a day to see it hour by hour. Dashed line: even pace to use exactly the quota by renewal.</p>
   </section>
 
-  <section class="card">
-    <div class="card-head">
-      <h2 id="hourly-title">Hourly</h2>
-      <div class="legend">
-        <span style="--c: var(--others)">Other devices</span>
-        <span style="--c: var(--pc)">This PC</span>
-      </div>
-    </div>
+  <section>
+    <h2 id="hourly-title">Hour by hour</h2>
+    <p class="sub">The dashed line is one OSN stream at 1080p, about 3 GB an hour. Hours far above it usually mean 4K, several streams, or a download.</p>
     <div class="chart" id="hourly"></div>
-    <p class="hint">Dashed line: one OSN stream at 1080p (about 3 GB an hour). Hours well above it usually mean 4K, several streams, or a download.</p>
   </section>
 
-  <section class="card">
-    <div class="card-head">
-      <h2>Days in this cycle</h2>
-    </div>
-    <div class="table-wrap"><table id="table"></table></div>
+  <section>
+    <h2>Logbook</h2>
+    <p class="sub">All figures in GB, as WE counts them.</p>
+    <div class="scroll"><table id="table"></table></div>
   </section>
 
   <footer>
-    <p>GB here means what WE's app calls GB (1 GB = 1024 MB), so these numbers match the app.</p>
-    <p>The router only reports the whole house, so usage is split into this PC and everything else. Per-device numbers would need a router that tracks devices (OpenWrt or GL.iNet).</p>
-    <p>The logger runs on this PC. While the PC is asleep or off, the house total is estimated from the router's packet counters and spread evenly over those hours (shown as "estimated").</p>
+    <p>GB here is what WE's app calls GB (1 GB = 1024 MB), so these numbers match the app.</p>
+    <p>The router only reports the whole house, so usage is split into this PC and everything else. Per-device numbers need a router that tracks devices, such as OpenWrt or GL.iNet.</p>
+    <p>The logger runs on this PC. While the PC is asleep or off, the house total is estimated from the router's packet counters and spread evenly over those hours, marked "estimated".</p>
   </footer>
 </main>
 
@@ -221,10 +257,8 @@ function daysOfCycle(start) {
 const gb = mib => mib / GIB;
 const f1 = x => x >= 100 ? x.toFixed(0) : x.toFixed(1);
 function dayTotals(day) {
-  const hours = U.days[day];
   const t = { pcD: 0, pcU: 0, oD: 0, oU: 0, est: false, any: false };
-  if (!hours) return t;
-  for (const h of hours) {
+  for (const h of U.days[day] || []) {
     if (!h) continue;
     t.any = true;
     t.pcD += h[0]; t.pcU += h[1]; t.oD += h[2]; t.oU += h[3];
@@ -234,8 +268,29 @@ function dayTotals(day) {
 }
 const sum = t => t.pcD + t.pcU + t.oD + t.oU;
 
+// ---------- small helpers ----------
+const $ = id => document.getElementById(id);
+function el(name, attrs, parent) {
+  const e = document.createElementNS(SVGNS, name);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function niceMax(v) {
+  if (v <= 0) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(v)));
+  for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p;
+}
+// Bar segment with rounded top corners
+function topRounded(x, y, w, h, r) {
+  r = Math.min(r, w / 2, h);
+  return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+}
+const ICON_WARN = '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1 15.5 14.5H.5Zm-.9 5v4.2h1.8V6Zm0 5.4v1.7h1.8v-1.7Z"/></svg>';
+const ICON_OK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6.3 13.2 1.6 8.5l1.4-1.4 3.3 3.3 6.7-6.7 1.4 1.4Z"/></svg>';
+
 // ---------- tooltip ----------
-const tip = document.getElementById("tip");
+const tip = $("tip");
 function showTip(ev, html) {
   tip.innerHTML = html;
   tip.hidden = false;
@@ -247,78 +302,138 @@ function showTip(ev, html) {
   tip.style.top = Math.max(8, y) + "px";
 }
 const hideTip = () => { tip.hidden = true; };
-const tipRow = (label, value, color) =>
-  `<div class="row"><span style="--c:${color || "transparent"}">${label}</span><span>${value}</span></div>`;
+const row = (label, value, color) =>
+  `<div class="r"><span>${color ? `<span class="sw" style="background:${color}"></span>` : ""}${label}</span><span>${value}</span></div>`;
 
-// ---------- svg helpers ----------
-function el(name, attrs, parent) {
-  const e = document.createElementNS(SVGNS, name);
-  for (const k in attrs) e.setAttribute(k, attrs[k]);
-  if (parent) parent.appendChild(e);
-  return e;
-}
-// Bar segment with rounded top corners
-function topRounded(x, y, w, h, r) {
-  r = Math.min(r, w / 2, h);
-  return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
-}
-function niceMax(v) {
-  if (v <= 0) return 1;
-  const p = Math.pow(10, Math.floor(Math.log10(v)));
-  for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p;
+// ---------- the meter ----------
+// Real utility meters show leading zeros and a red drum for the decimal
+let shownMeter = null;
+function renderMeter(left, limit) {
+  const text = Math.max(0, Math.min(999.9, left)).toFixed(1).padStart(5, "0");   // "151.6"
+  $("meter").setAttribute("aria-label", `${text.replace(/^0+(?=\d)/, "")} GB left of ${limit} GB`);
+  $("of").textContent = `of ${limit}`;
+  if (shownMeter === text) return;
+  const box = $("drums");
+  if (!box.children.length) {
+    for (let i = 0; i < 5; i++) {
+      if (i === 3) { const p = document.createElement("span"); p.className = "point"; box.appendChild(p); continue; }
+      const d = document.createElement("span");
+      d.className = "drum" + (i === 4 ? " dec" : "");
+      const s = document.createElement("span");
+      s.className = "strip";
+      s.innerHTML = Array.from({ length: 10 }, (_, n) => `<span>${n}</span>`).join("");
+      d.appendChild(s);
+      box.appendChild(d);
+    }
+  }
+  const drums = box.querySelectorAll(".drum");
+  const digits = text.replace(".", "");
+  let leading = true;
+  drums.forEach((d, i) => {
+    const n = Number(digits[i]);
+    if (n !== 0 || i >= 2) leading = false;
+    d.classList.toggle("lead", leading);
+    // Start from 0 so the first reading rolls into place
+    requestAnimationFrame(() => requestAnimationFrame(() => { d.firstChild.style.transform = `translateY(${-n * 1.18}em)`; }));
+  });
+  shownMeter = text;
 }
 
-// Stacked bar chart: others at the bottom, this PC on top
-function barChart(container, { items, height, refValue, refLabel, onClick, tipFor, labelEvery, selected }) {
+// ---------- pace ruler ----------
+function renderRuler(usedShare, timeShare, cycleStartDay, cycleEndDay, days) {
+  const box = $("ruler");
+  box.innerHTML = "";
+  const W = box.clientWidth || 600, H = 92;
+  const x0 = 0, x1 = W, track = 34, th = 14;
+  const x = s => x0 + (x1 - x0) * Math.max(0, Math.min(1, s));
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img",
+    "aria-label": `${Math.round(usedShare * 100)}% of the quota used, ${Math.round(timeShare * 100)}% of the month gone` }, box);
+
+  el("rect", { x: x0, y: track, width: x1 - x0, height: th, rx: 2, fill: "var(--plate-2)" }, svg);
+  el("rect", { x: x0, y: track, width: Math.max(0, x(usedShare) - x0), height: th, rx: 2,
+               fill: usedShare > timeShare ? "var(--red)" : "var(--ink)" }, svg);
+  // One tick per day of the cycle
+  for (let i = 1; i < days; i++) {
+    const xx = x(i / days);
+    el("line", { x1: xx, x2: xx, y1: track + th, y2: track + th + (i % 7 === 0 ? 7 : 4), stroke: "var(--muted)", "stroke-width": 1 }, svg);
+  }
+  // Today marker
+  const xt = x(timeShare);
+  el("line", { x1: xt, x2: xt, y1: track - 10, y2: track + th + 10, stroke: "var(--ink)", "stroke-width": 2 }, svg);
+
+  const usedLbl = el("text", { x: x(usedShare), y: track - 10, class: "lbl" }, svg);
+  usedLbl.textContent = `${Math.round(usedShare * 100)}% of the quota used`;
+  const todayLbl = el("text", { x: xt, y: track + th + 26 }, svg);
+  todayLbl.textContent = `today, ${Math.round(timeShare * 100)}% of the month gone`;
+  // Keep labels inside the ruler
+  for (const t of [usedLbl, todayLbl]) {
+    const w = t.getComputedTextLength();
+    const px = Number(t.getAttribute("x"));
+    t.setAttribute("text-anchor", px - w / 2 < 0 ? "start" : px + w / 2 > W ? "end" : "middle");
+    if (px - w / 2 < 0) t.setAttribute("x", 0);
+    if (px + w / 2 > W) t.setAttribute("x", W);
+  }
+  const a = el("text", { x: 0, y: H - 2 }, svg); a.textContent = fmtDay(cycleStartDay);
+  const b = el("text", { x: W, y: H - 2, "text-anchor": "end" }, svg); b.textContent = `renews ${fmtDay(cycleEndDay)}`;
+}
+
+// ---------- bar chart ----------
+// Stacked: other devices at the bottom, this PC on top
+function barChart(container, { items, height, refValue, refLabel, onPick, tipFor, labelEvery, selected }) {
   container.innerHTML = "";
   const W = container.clientWidth || 600, H = height;
-  const m = { l: 34, r: 8, t: 22, b: 22 };
+  const m = { l: 36, r: 4, t: 20, b: 24 };
   const iw = W - m.l - m.r, ih = H - m.t - m.b;
   const maxV = niceMax(Math.max(refValue || 0, ...items.map(i => i.others + i.pc)) * 1.05);
   const y = v => m.t + ih - (v / maxV) * ih;
-  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img" }, container);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H }, container);
 
-  const ticks = 4;
-  for (let i = 0; i <= ticks; i++) {
-    const v = (maxV / ticks) * i, yy = y(v);
-    el("line", { x1: m.l, x2: W - m.r, y1: yy, y2: yy, stroke: i ? "var(--grid)" : "var(--axis)", "stroke-width": 1 }, svg);
-    el("text", { x: m.l - 6, y: yy + 4, "text-anchor": "end" }, svg).textContent = f1(v);
+  for (let i = 0; i <= 4; i++) {
+    const v = (maxV / 4) * i, yy = y(v);
+    el("line", { x1: m.l, x2: W - m.r, y1: yy, y2: yy, stroke: i ? "var(--rule)" : "var(--ink-2)", "stroke-width": 1 }, svg);
+    el("text", { x: m.l - 8, y: yy + 4, "text-anchor": "end" }, svg).textContent = f1(v);
   }
-  el("text", { x: m.l - 6, y: 10, "text-anchor": "end" }, svg).textContent = "GB";
+  el("text", { x: m.l - 8, y: 10, "text-anchor": "end" }, svg).textContent = "GB";
 
   const slot = iw / items.length;
-  const bw = Math.max(2, Math.min(28, slot * 0.7));
+  const bw = Math.max(3, Math.min(22, slot * 0.62));
+  const selIdx = items.findIndex(it => it.key === selected);
   items.forEach((it, i) => {
     const cx = m.l + slot * i + slot / 2, x = cx - bw / 2;
-    const g = el("g", { class: "bar" }, svg);
-    if (selected === it.key) el("rect", { x: m.l + slot * i, y: m.t, width: slot, height: ih, fill: "var(--select)" }, g);
-    const total = it.others + it.pc;
-    if (total > 0) {
-      const yo = y(it.others), yt = y(total);
-      const op = it.est ? 0.55 : 1;
-      const gap = it.others > 0 && it.pc > 0 ? 2 : 0;
-      if (it.others > 0) {
-        const h = m.t + ih - yo;
-        el("path", { d: it.pc > 0 ? `M${x},${yo}h${bw}v${h}h${-bw}Z` : topRounded(x, yo, bw, h, 4),
-                     fill: "var(--others)", opacity: op }, g);
-      }
-      if (it.pc > 0) {
-        const h = Math.max(0, yo - yt - gap);
-        if (h > 0) el("path", { d: topRounded(x, yt, bw, h, 4), fill: "var(--pc)", opacity: op }, g);
-      }
+    const total = it.others + it.pc, op = it.est ? 0.5 : 1;
+    if (it.others > 0) {
+      const yo = y(it.others), h = m.t + ih - yo;
+      el("path", { d: it.pc > 0 ? `M${x},${yo}h${bw}v${h}h${-bw}Z` : topRounded(x, yo, bw, h, 2), fill: "var(--others)", opacity: op }, svg);
     }
-    if (i % labelEvery === 0) el("text", { x: cx, y: H - 6, "text-anchor": "middle" }, svg).textContent = it.label;
-    // Hit area covers the whole column
-    const hit = el("rect", { x: m.l + slot * i, y: m.t, width: slot, height: ih, fill: "transparent" }, g);
+    if (it.pc > 0) {
+      const yo = y(it.others), yt = y(total), gap = it.others > 0 ? 2 : 0;
+      const h = Math.max(0, yo - yt - gap);
+      if (h > 0) el("path", { d: topRounded(x, yt, bw, h, 2), fill: "var(--pc)", opacity: op }, svg);
+    }
+    const isSel = selected === it.key;
+    const nearSel = selIdx >= 0 && !isSel && labelEvery > 1 && Math.abs(i - selIdx) <= 1;
+    if ((i % labelEvery === 0 && !nearSel) || isSel) {
+      el("text", { x: cx, y: H - 6, "text-anchor": "middle", class: isSel ? "sel" : "" }, svg).textContent = it.label;
+    }
+    if (isSel) el("path", { d: `M${cx - 5},${m.t + ih + 1}h10l-5,5Z`, fill: "var(--ink)" }, svg);
+
+    const hit = el("rect", { x: m.l + slot * i, y: m.t, width: slot, height: ih, fill: "transparent", class: onPick ? "hit" : "" }, svg);
+    el("rect", { x: m.l + slot * i + 1, y: m.t, width: slot - 2, height: ih, fill: "none", stroke: "none", "stroke-width": 2, class: "ring" }, svg);
     hit.addEventListener("mousemove", ev => showTip(ev, tipFor(it)));
     hit.addEventListener("mouseleave", hideTip);
-    if (onClick) hit.addEventListener("click", () => onClick(it));
+    if (onPick) {
+      hit.setAttribute("tabindex", "0");
+      hit.setAttribute("role", "button");
+      hit.setAttribute("aria-label", it.aria);
+      hit.addEventListener("click", () => onPick(it));
+      hit.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); onPick(it); } });
+    }
   });
 
   if (refValue) {
     const yy = y(refValue);
-    el("line", { x1: m.l, x2: W - m.r, y1: yy, y2: yy, stroke: "var(--text-2)", "stroke-width": 1.5, "stroke-dasharray": "5 4" }, svg);
-    el("text", { x: W - m.r, y: yy - 5, "text-anchor": "end", class: "ref-label" }, svg).textContent = refLabel;
+    el("line", { x1: m.l, x2: W - m.r, y1: yy, y2: yy, stroke: "var(--ink-2)", "stroke-width": 1.5, "stroke-dasharray": "6 4" }, svg);
+    el("text", { x: W - m.r, y: yy - 6, "text-anchor": "end", class: "ref" }, svg).textContent = refLabel;
   }
 }
 
@@ -329,31 +444,32 @@ function render() {
   const latest = allDays[allDays.length - 1];
   if (followLatest || !selectedDay) { selectedDay = latest; cycleStart = cycleOf(latest); }
 
-  renderHeader();
-  renderTiles(latest);
+  renderTop();
+  renderQuota();
   renderDaily(allDays);
   renderHourly();
   renderTable();
 }
 
-function renderHeader() {
-  const gen = new Date(U.generated.replace(" ", "T"));
+function renderTop() {
   const last = new Date(U.lastReading.replace(" ", "T"));
-  document.getElementById("updated").textContent =
-    `Last reading ${last.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}`;
-  const ageMin = (Date.now() - last.getTime()) / 60000;
-  const stale = document.getElementById("stale");
+  $("reading").textContent = "Last reading " + last.toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const ageMin = Math.round((Date.now() - last.getTime()) / 60000);
+  const stale = $("stale");
   stale.hidden = ageMin < 12;
-  stale.textContent = `No new readings for ${Math.round(ageMin)} minutes. The logger only runs while this PC is on, and pauses for 10 minutes if it can't sign in to the router (for example while someone is logged in to the router page).`;
+  stale.textContent = `No new readings for ${ageMin} minutes. The logger runs only while this PC is on, and waits 10 minutes after a failed router sign-in (for example while someone is logged in to the router page).`;
 }
 
-function renderTiles(latest) {
+function renderQuota() {
   const q = U.quota;
   const used = q.usedGiB, left = Math.max(0, q.limitGB - used);
   const now = new Date();
-  const end = parseDay(q.cycleEnd);
+  const start = parseDay(q.cycleStart), end = parseDay(q.cycleEnd);
+  const cycleDays = Math.round((end - start) / 86400000);
   const daysLeft = Math.max(1, Math.ceil((end - now) / 86400000));
-  const budget = left / daysLeft;
+  const timeShare = (now - start) / (end - start);
+
+  renderMeter(left, q.limitGB);
 
   // Average of the last 7 full days before today
   const today = ymd(now);
@@ -363,134 +479,115 @@ function renderTiles(latest) {
     if (t.any) { s7 += gb(sum(t)); n7++; }
   }
   const avg7 = n7 ? s7 / n7 : 0;
-  let paceText, paceSub, paceClass;
-  if (avg7 > 0 && left / avg7 < daysLeft) {
+
+  const v = $("verdict");
+  if (left <= 0) {
+    v.className = "verdict bad";
+    v.innerHTML = `${ICON_WARN}The quota is used up. It renews on ${fmtDay(q.cycleEnd)}.`;
+  } else if (avg7 > 0 && left / avg7 < daysLeft) {
     const runOut = new Date(now.getTime() + (left / avg7) * 86400000);
-    paceText = runOut.toLocaleDateString(undefined, { day: "numeric", month: "short" });
-    paceSub = `⚠ runs out ${Math.round(daysLeft - left / avg7)} days before renewal`;
-    paceClass = "status-bad";
+    const short = Math.round(daysLeft - left / avg7);
+    v.className = "verdict bad";
+    v.innerHTML = `${ICON_WARN}At this pace it runs out on ${runOut.toLocaleDateString(undefined, { day: "numeric", month: "long" })}, ${short} ${short === 1 ? "day" : "days"} before it renews.`;
   } else {
-    paceText = "Lasts";
-    paceSub = "✓ enough until renewal";
-    paceClass = "status-good";
+    v.className = "verdict good";
+    v.innerHTML = `${ICON_OK}At this pace it lasts until it renews on ${parseDay(q.cycleEnd).toLocaleDateString(undefined, { day: "numeric", month: "long" })}.`;
   }
 
-  const tiles = [
-    { label: "Used this cycle", value: `${f1(used)} GB`, sub: `of ${q.limitGB} GB`, meter: used / q.limitGB },
-    { label: "Left", value: `${f1(left)} GB`, sub: `renews ${fmtDay(q.cycleEnd)} · ${daysLeft} days` },
-    { label: "Daily budget", value: `${f1(budget)} GB`, sub: "per day to last until renewal" },
-    { label: "Last 7 days", value: `${f1(avg7)} GB`, sub: "average per day" },
-    { label: "At this pace", value: paceText, sub: paceSub, cls: paceClass },
-  ];
-  const box = document.getElementById("tiles");
-  box.innerHTML = "";
-  for (const t of tiles) {
-    const d = document.createElement("div");
-    d.className = "tile";
-    d.innerHTML = `<div class="label"></div><div class="value"></div><div class="sub"></div>`;
-    d.querySelector(".label").textContent = t.label;
-    d.querySelector(".value").textContent = t.value;
-    const sub = d.querySelector(".sub");
-    sub.textContent = t.sub;
-    if (t.cls) sub.classList.add(t.cls);
-    if (t.meter != null) {
-      const m = document.createElement("div");
-      m.className = "meter";
-      m.innerHTML = `<div style="width:${Math.min(100, t.meter * 100).toFixed(1)}%"></div>`;
-      d.appendChild(m);
-    }
-    box.appendChild(d);
-  }
+  renderRuler(used / q.limitGB, timeShare, q.cycleStart, q.cycleEnd, cycleDays);
+
+  const budget = left / daysLeft;
+  $("budget").innerHTML =
+    `To make it to renewal, keep to <strong>${f1(budget)} GB a day</strong> for the next ${daysLeft} days. ` +
+    (n7 ? `The last ${n7 === 7 ? "7 days" : n7 + " days"} averaged <strong>${f1(avg7)} GB</strong> a day.` : "");
 }
 
 function renderDaily(allDays) {
   const days = daysOfCycle(cycleStart);
-  const first = cycleOf(allDays[0]), last = cycleOf(allDays[allDays.length - 1]);
-  document.getElementById("range").textContent = `${fmtDay(days[0])} – ${fmtDay(days[days.length - 1])}`;
-  document.getElementById("prev").disabled = cycleStart <= first;
-  document.getElementById("next").disabled = cycleStart >= last;
+  $("range").textContent = `${fmtDay(days[0])} to ${fmtDay(days[days.length - 1])}`;
+  $("prev").disabled = cycleStart <= cycleOf(allDays[0]);
+  $("next").disabled = cycleStart >= cycleOf(allDays[allDays.length - 1]);
 
   const items = days.map(d => {
     const t = dayTotals(d);
-    return { key: d, label: String(parseDay(d).getDate()), others: gb(t.oD + t.oU), pc: gb(t.pcD + t.pcU), t, est: false };
+    const others = gb(t.oD + t.oU), pc = gb(t.pcD + t.pcU);
+    return { key: d, label: String(parseDay(d).getDate()), others, pc, t, est: false,
+             aria: `${fmtDayLong(d)}: ${t.any ? f1(others + pc) + " GB" : "no data"}` };
   });
-  barChart(document.getElementById("daily"), {
-    items, height: 240, labelEvery: innerWidth < 600 ? 3 : 1, selected: selectedDay,
-    refValue: U.quota.limitGB / days.length, refLabel: `even pace ${f1(U.quota.limitGB / days.length)} GB/day`,
-    onClick: it => { selectedDay = it.key; followLatest = false; render(); },
+  barChart($("daily"), {
+    items, height: 250, labelEvery: innerWidth < 600 ? 4 : 1, selected: selectedDay,
+    refValue: U.quota.limitGB / days.length, refLabel: `even pace, ${f1(U.quota.limitGB / days.length)} GB a day`,
+    onPick: it => { selectedDay = it.key; followLatest = false; render(); },
     tipFor: it => {
       const t = it.t;
-      if (!t.any) return `<b>${fmtDayLong(it.key)}</b><div class="note">No data</div>`;
+      if (!t.any) return `<b>${fmtDayLong(it.key)}</b><div class="n">No readings</div>`;
       return `<b>${fmtDayLong(it.key)}</b>` +
-        tipRow("Total", `${f1(gb(sum(t)))} GB`) +
-        tipRow("Other devices", `${f1(it.others)} GB`, "var(--others)") +
-        tipRow("This PC", `${f1(it.pc)} GB`, "var(--pc)") +
-        tipRow("Download / upload", `${f1(gb(t.pcD + t.oD))} / ${f1(gb(t.pcU + t.oU))}`) +
-        (t.est ? `<div class="note">Includes estimated hours (PC asleep)</div>` : "");
+        row("Total", `${f1(gb(sum(t)))} GB`) +
+        row("Other devices", `${f1(it.others)} GB`, "var(--others)") +
+        row("This PC", `${f1(it.pc)} GB`, "var(--pc)") +
+        row("Down, up", `${f1(gb(t.pcD + t.oD))}, ${f1(gb(t.pcU + t.oU))} GB`) +
+        (t.est ? `<div class="n">Some hours estimated (PC asleep)</div>` : "");
     },
   });
 }
 
 function renderHourly() {
-  document.getElementById("hourly-title").textContent = `Hourly · ${fmtDayLong(selectedDay)}`;
+  $("hourly-title").textContent = `Hour by hour, ${fmtDayLong(selectedDay)}`;
   const hours = U.days[selectedDay] || [];
   const items = [];
   for (let h = 0; h < 24; h++) {
     const v = hours[h];
-    items.push({
-      key: h, label: pad(h), v,
-      others: v ? gb(v[2] + v[3]) : 0, pc: v ? gb(v[0] + v[1]) : 0, est: v ? !!v[4] : false,
-    });
+    items.push({ key: h, label: pad(h), v, others: v ? gb(v[2] + v[3]) : 0, pc: v ? gb(v[0] + v[1]) : 0, est: v ? !!v[4] : false });
   }
-  barChart(document.getElementById("hourly"), {
-    items, height: 220, labelEvery: innerWidth < 600 ? 3 : 1,
-    refValue: OSN_1080P_GB_H, refLabel: "OSN 1080p ≈ 3 GB/h",
+  const mbps = mib => (mib * 1048576 * 8 / 3600 / 1e6).toFixed(1);
+  barChart($("hourly"), {
+    items, height: 230, labelEvery: innerWidth < 600 ? 3 : 1,
+    refValue: OSN_1080P_GB_H, refLabel: "one 1080p stream, about 3 GB an hour",
     tipFor: it => {
-      const head = `<b>${pad(it.key)}:00 – ${pad((it.key + 1) % 24)}:00</b>`;
-      if (!it.v) return head + `<div class="note">No data</div>`;
-      const mbps = gb_ => (gb_ * 1073741824 * 8 / 3600 / 1e6).toFixed(1);
+      const head = `<b>${pad(it.key)}:00 to ${pad((it.key + 1) % 24)}:00</b>`;
+      if (!it.v) return head + `<div class="n">No readings</div>`;
       return head +
-        tipRow("Other devices", `${f1(it.others)} GB · ${mbps(gb(it.v[2]))} Mbps`, "var(--others)") +
-        tipRow("This PC", `${f1(it.pc)} GB · ${mbps(gb(it.v[0]))} Mbps`, "var(--pc)") +
-        `<div class="note">Mbps = average download speed over the hour</div>` +
-        (it.est ? `<div class="note">Estimated (PC asleep)</div>` : "");
+        row("Other devices", `${f1(it.others)} GB, ${mbps(it.v[2])} Mbps`, "var(--others)") +
+        row("This PC", `${f1(it.pc)} GB, ${mbps(it.v[0])} Mbps`, "var(--pc)") +
+        `<div class="n">Mbps is the average download speed over the hour</div>` +
+        (it.est ? `<div class="n">Estimated (PC asleep)</div>` : "");
     },
   });
 }
 
 function renderTable() {
   const days = daysOfCycle(cycleStart).filter(d => dayTotals(d).any).reverse();
-  const tbl = document.getElementById("table");
-  const cols = ["Day", "Total", "Other devices", "This PC", "Download", "Upload"];
-  let html = `<thead><tr>${cols.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody>`;
   const tot = { pcD: 0, pcU: 0, oD: 0, oU: 0 };
+  let html = `<thead><tr><th>Day</th><th>Total</th><th>Other devices</th><th>This PC</th><th>Download</th><th>Upload</th></tr></thead><tbody>`;
   for (const d of days) {
     const t = dayTotals(d);
     for (const k in tot) tot[k] += t[k];
-    html += `<tr data-day="${d}" class="${d === selectedDay ? "sel" : ""}">` +
-      `<td>${fmtDay(d)}${t.est ? ' <span class="est">· estimated</span>' : ""}</td>` +
+    html += `<tr data-day="${d}" tabindex="0" class="${d === selectedDay ? "on" : ""}">` +
+      `<td>${fmtDay(d)}${t.est ? ' <span class="est">estimated</span>' : ""}</td>` +
       `<td>${f1(gb(sum(t)))}</td><td>${f1(gb(t.oD + t.oU))}</td><td>${f1(gb(t.pcD + t.pcU))}</td>` +
       `<td>${f1(gb(t.pcD + t.oD))}</td><td>${f1(gb(t.pcU + t.oU))}</td></tr>`;
   }
-  html += `</tbody><tfoot><tr><td>Logged total (GB)</td><td>${f1(gb(sum(tot)))}</td><td>${f1(gb(tot.oD + tot.oU))}</td>` +
+  html += `</tbody><tfoot><tr><td>Logged this cycle</td><td>${f1(gb(sum(tot)))}</td><td>${f1(gb(tot.oD + tot.oU))}</td>` +
     `<td>${f1(gb(tot.pcD + tot.pcU))}</td><td>${f1(gb(tot.pcD + tot.oD))}</td><td>${f1(gb(tot.pcU + tot.oU))}</td></tr></tfoot>`;
+  const tbl = $("table");
   tbl.innerHTML = html;
-  tbl.querySelectorAll("tbody tr").forEach(tr => tr.addEventListener("click", () => {
-    selectedDay = tr.dataset.day; followLatest = false; render();
-  }));
+  tbl.querySelectorAll("tbody tr").forEach(tr => {
+    const pick = () => { selectedDay = tr.dataset.day; followLatest = false; render(); };
+    tr.addEventListener("click", pick);
+    tr.addEventListener("keydown", ev => { if (ev.key === "Enter") pick(); });
+  });
 }
 
 // ---------- navigation ----------
-document.getElementById("prev").addEventListener("click", () => moveCycle(-1));
-document.getElementById("next").addEventListener("click", () => moveCycle(1));
+$("prev").addEventListener("click", () => moveCycle(-1));
+$("next").addEventListener("click", () => moveCycle(1));
 function moveCycle(n) {
   cycleStart = addMonths(cycleStart, n);
   const days = daysOfCycle(cycleStart).filter(d => U.days[d]);
   selectedDay = days.length ? days[days.length - 1] : cycleStart;
-  followLatest = false;
-  // Back on the current cycle: follow today again
   const all = Object.keys(U.days).sort();
-  if (cycleStart === cycleOf(all[all.length - 1])) followLatest = true;
+  // Back on the current cycle: follow today again
+  followLatest = cycleStart === cycleOf(all[all.length - 1]);
   render();
 }
 let resizeTimer;
@@ -504,7 +601,7 @@ function loadData() {
   s.onload = () => { U = window.USAGE; s.remove(); render(); };
   s.onerror = () => {
     s.remove();
-    if (!U) document.getElementById("tiles").textContent = "No data yet: data.js is missing. It appears within 5 minutes of the logger starting.";
+    if (!U) $("verdict").textContent = "No readings yet. The data file appears within 5 minutes of the logger starting.";
   };
   document.head.appendChild(s);
 }

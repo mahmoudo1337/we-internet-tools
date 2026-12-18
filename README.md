@@ -1,10 +1,10 @@
 # we-internet-tools
 
-Find out **why your home internet is slow** and **what is eating your monthly quota**, using nothing but a Linux PC and your ISP's router.
+Find out **why your home internet is slow** and **what is eating your monthly quota**, using nothing but a PC (Linux or Windows) and your ISP's router.
 
 Built for WE (Egypt) VDSL lines with a Huawei ISP router (tested on the **DN8245V-56**), but most of it works on any line, and the usage logger works on other Huawei routers with a small config change.
 
-> **بالعربي:** سكريبتات لينكس بتراقب النت في البيت: واحد بيقيس البطء كل 5 ثواني ويقولك المشكلة عندك ولا عند WE، والتاني بيقرا عدّاد الراوتر كل دقيقة ويقولك الباقة راحت فين، بيوم وبساعة، وبيبعتلك تنبيه لو جهاز بيسحب نت كتير. فيه كمان صفحة Dashboard بتتحدّث لوحدها.
+> **بالعربي:** سكريبتات بتراقب النت في البيت، على لينكس أو ويندوز: واحد بيقيس البطء كل 5 ثواني ويقولك المشكلة عندك ولا عند WE، والتاني بيقرا عدّاد الراوتر كل دقيقة ويقولك الباقة راحت فين، بيوم وبساعة، وبيبعتلك تنبيه لو جهاز بيسحب نت كتير. فيه كمان صفحة Dashboard بتتحدّث لوحدها. لو على ويندوز، شوف [Windows](#windows).
 
 ---
 
@@ -29,6 +29,8 @@ These tools came out of chasing two real problems on one WE line (100/10 Mbps, 5
 
 ## Requirements
 
+On Windows? Skip to [Windows](#windows).
+
 - Linux with **systemd** (runs as user services, no root needed)
 - `bash`, `gawk`, `curl`, `iproute2` for the usage logger; `notify-send` (libnotify) for the alert
 - `ping`, `traceroute`, `dig`, `mtr` for the connection monitor
@@ -49,7 +51,7 @@ sudo apt install curl gawk iputils-ping traceroute dnsutils mtr-tiny libnotify-b
 ## Install
 
 ```bash
-git clone https://github.com/<you>/we-internet-tools.git ~/we-internet-tools
+git clone https://github.com/mahmoudo1337/we-internet-tools.git ~/we-internet-tools
 cd ~/we-internet-tools
 ./install.sh            # both tools
 # ./install.sh usage    # usage logger only
@@ -73,6 +75,57 @@ Check they're running:
 ```bash
 systemctl --user status internet-usage internet-monitor
 ```
+
+---
+
+## Windows
+
+> **Beta.** The Windows versions are line-by-line ports of the Linux scripts, but they haven't been run on a real Windows PC yet. If something fails, please open an issue with the error message.
+
+The `windows/` folder has PowerShell versions of the usage logger (with the alert and the dashboard) and the connection monitor. They write **the same log files in the same format**, so everything in this README about reading the logs and the dashboard applies. There's no terminal report on Windows; use the dashboard.
+
+**Requirements:** Windows 10 (version 1803 or later) or Windows 11. Everything used is built in: Windows PowerShell 5.1, `curl.exe`, and the networking cmdlets. PowerShell 7 also works.
+
+**Install:** download the repo (green **Code** button → **Download ZIP**, then extract it, or `git clone`), open **PowerShell** in the extracted folder, and run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File windows\install.ps1
+# ... -File windows\install.ps1 usage      usage logger only
+# ... -File windows\install.ps1 monitor    connection monitor only
+```
+
+The installer:
+
+1. Asks for the router's admin login and saves it to `%USERPROFILE%\.config\internet-usage\router.conf`. The password is encrypted with Windows DPAPI, so only your Windows account on this PC can decrypt it. Then it tests the login.
+2. Creates `quota.conf` in the same folder from the example. **Edit it** to match your package: `notepad $HOME\.config\internet-usage\quota.conf`.
+3. Creates two scheduled tasks, **WE Internet Usage** and **WE Internet Monitor**, that start hidden every time you sign in, and starts them now. You can see them in Task Scheduler.
+
+If registering the tasks fails with "Access is denied", run PowerShell as administrator and try again.
+
+**Use it:**
+
+```powershell
+start $HOME\internet-usage-dashboard\index.html        # dashboard (appears within a few minutes)
+Get-Content $HOME\internet-monitor.log -Wait -Tail 20  # watch the monitor live
+powershell -ExecutionPolicy Bypass -File windows\internet-usage.ps1 -Test   # test the router login
+```
+
+Heavy-use alerts show up as a Windows notification from a small tray icon.
+
+**Differences from Linux:**
+
+- The monitor saves `tracert` snapshots instead of `mtr` (Windows has no `mtr`).
+- Hop latency comes from the same "TTL expired" probes `tracert` uses, timed by the script.
+- Timestamps in the monitor log end with the UTC offset (e.g. `+02:00`) instead of a time zone name.
+- Settings live in `%USERPROFILE%\.config\internet-usage\`, logs in `%USERPROFILE%`.
+
+**Uninstall:**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File windows\install.ps1 uninstall
+```
+
+Logs and settings are kept; delete `$HOME\internet-usage.log`, `$HOME\internet-monitor.log`, `$HOME\internet-monitor-events.log`, `$HOME\internet-usage-dashboard` and `$HOME\.config\internet-usage` to remove everything.
 
 ---
 
@@ -132,12 +185,14 @@ xdg-open ~/internet-usage-dashboard/index.html
 
 It shows:
 
-- **Quota tiles:** used and left this cycle, renewal date, the daily budget that makes the rest last, your 7-day average, and the date you'll run out at that pace.
-- **Daily chart** for the quota cycle (e.g. 7th to 6th), split into other devices and this PC, with a line for the even pace. Arrows move between cycles.
-- **Hourly chart** for any day you click, with a reference line at ~3 GB/hour (one 1080p stream). Hover for GB and average Mbps per hour.
-- **A table** of every day in the cycle.
+- **A meter** with the GB you have left, styled like a utility meter, and one sentence saying whether it lasts until renewal or the date it runs out at your 7-day pace.
+- **A pace ruler** for the quota cycle: how much of the quota is used against how much of the month has gone. If the bar is past the "today" line, you're ahead of pace.
+- **Your daily budget**: how many GB a day make the rest last, next to your recent average.
+- **Daily chart** for the cycle (e.g. 7th to 6th), split into other devices and this PC, with a line for the even pace. Arrows move between cycles.
+- **Hourly chart** for any day you pick, with a reference line at ~3 GB/hour (one 1080p stream). Hover for GB and average Mbps per hour.
+- **A logbook** of every day in the cycle.
 
-It refreshes its data every minute without reloading, works offline, follows your light/dark theme, and fits a phone screen. Everything stays on your PC.
+It refreshes its data every minute without reloading, follows your light/dark theme, works with the keyboard, and fits a phone screen. Everything stays on your PC (the page only fetches its font from Google Fonts, and falls back to a system font offline).
 
 ### Usage report
 
@@ -241,7 +296,7 @@ The connection monitor doesn't touch the router's admin page and works with any 
 - **No per-device numbers.** ISP routers like this one only report the whole connection, so usage is split into *this PC* and *everything else*. Per-device usage needs a router that tracks it (e.g. OpenWrt or GL.iNet).
 - **Runs on your PC.** While it's asleep or off, the house total is estimated from packet counts and spread evenly over those hours. The alert can't fire then.
 - **One admin session.** Huawei routers usually allow one web login at a time. While you're logged in to the router page, the logger's sign-in fails and it waits 10 minutes. The dashboard shows a notice when readings stop.
-- **The router password is stored in plain text** in `router.conf` (mode 600). Anyone with access to your user account can read it.
+- **On Linux, the router password is stored in plain text** in `router.conf` (mode 600). Anyone with access to your user account can read it. On Windows it's encrypted with DPAPI, but anything running as your Windows user can still decrypt it.
 - **Self-signed certificate.** The router's HTTPS certificate isn't trusted, so the logger uses `curl -k` for the router only.
 - **Known glitch:** very rarely the router reports one bogus counter value, which shows up as two minutes that together are off by exactly 4 GiB. The dashboard detects and corrects these; the terminal report doesn't yet.
 
@@ -265,7 +320,12 @@ bin/set-router-login.sh           saves the router login and tests it
 dashboard/index.html              the dashboard page
 config/quota.conf.example         quota settings template
 systemd/*.service                 unit templates (install.sh fills in the path)
-install.sh                        installer
+install.sh                        Linux installer
+windows/internet-usage.ps1        Windows usage logger + heavy-use alert
+windows/internet-usage-dashboard.ps1  Windows dashboard data builder
+windows/internet-monitor.ps1      Windows connection monitor
+windows/set-router-login.ps1      saves the router login (encrypted) and tests it
+windows/install.ps1               Windows installer (scheduled tasks) and uninstaller
 ```
 
 Logs and data live in your home folder, never in the repo: `~/internet-usage.log`, `~/internet-monitor.log`, `~/internet-monitor-events.log`, `~/internet-usage-dashboard/`.
